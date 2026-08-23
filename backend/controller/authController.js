@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken ";
 import { Users } from "../models/user.js";
 
 export const register = async (req, res) => {
@@ -70,6 +71,16 @@ export const login = async (req, res) => {
       message: "Login success",
       data: passwordCorrect,
     });
+    const token = jwt.sign(
+      {
+        id: findUser._id,
+        email: findUser.email,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1d",
+      },
+    );
   } catch (error) {
     res.status(500).json({
       status: false,
