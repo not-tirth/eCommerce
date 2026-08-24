@@ -15,7 +15,7 @@ const productSchema = new mongoose.Schema({
   },
   categoryId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Category",
+    ref: "category",
   },
 });
 export const Product = mongoose.model("product", productSchema);
