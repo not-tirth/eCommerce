@@ -1,16 +1,24 @@
-import jwt, { verify } from "jsonwebtoken";
-export const validToken = async (req, res, next) => {
+import jwt from "jsonwebtoken";
+
+export const validToken = (req, res, next) => {
   try {
     const token = req.headers.token;
+
     if (!token) {
-      res.json({
-        message: "token is not found",
+      res.status(401).json({
+        status: false,
+        message: "Token is not found",
       });
     }
-    const decode = await jwt.verify(token, process.env.JWT_SECRET);
+
+    const decode = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = decode;
+
     next();
   } catch (error) {
-    res.json({
+    res.status(401).json({
+      status: false,
       message: `Error ${error.message}`,
     });
   }

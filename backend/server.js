@@ -2,12 +2,14 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import { authRouter } from "./routes/authRoute.js";
+import { moreRoute } from "./routes/moreRoute.js";
 
 dotenv.config();
 const app = express();
 
 app.use(express.json());
 app.use("/api/auth", authRouter);
+app.use("/api/category", moreRoute);
 
 const mongoConnect = async () => {
   try {

@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken ";
+import jwt from "jsonwebtoken";
 import { Users } from "../models/user.js";
 
 export const register = async (req, res) => {
@@ -12,7 +12,7 @@ export const register = async (req, res) => {
       });
     }
 
-    const existingUser = await Users.find({ email });
+    const existingUser = await Users.findOne({ email });
 
     if (existingUser) {
       res.status(409).json({
@@ -52,6 +52,7 @@ export const login = async (req, res) => {
         message: "email & password needed",
       });
     }
+
     const findUser = await Users.findOne({ email });
     if (!findUser) {
       res.status(404).json({
@@ -59,6 +60,7 @@ export const login = async (req, res) => {
         message: "Not Found",
       });
     }
+
     const passwordCorrect = await bcrypt.compare(password, findUser.password);
     if (!passwordCorrect) {
       res.status(400).json({
@@ -66,11 +68,6 @@ export const login = async (req, res) => {
         message: "Invalid password",
       });
     }
-    res.status(201).json({
-      status: true,
-      message: "Login success",
-      data: passwordCorrect,
-    });
     const token = jwt.sign(
       {
         id: findUser._id,
@@ -81,6 +78,12 @@ export const login = async (req, res) => {
         expiresIn: "1d",
       },
     );
+    res.status(200).json({
+      status: true,
+      message: "Login success",
+      token: token,
+    });
+
   } catch (error) {
     res.status(500).json({
       status: false,
