@@ -14,6 +14,7 @@ export const moreRoute = Router();
 
 moreRoute.post("/create", validToken, createCategory);
 moreRoute.get("/get", getCategory);
+
 moreRoute.post("/new", createProduct);
 moreRoute.patch("/update", validToken, updateProduct);
 moreRoute.delete("/delete", validToken, deleteProduct);
