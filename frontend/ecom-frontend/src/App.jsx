@@ -8,21 +8,19 @@ function App() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
 
-  // Category
-  const [categoryName, setCategoryName] = useState("");
-  const [categoryImage, setCategoryImage] = useState("");
+  const [category, setCategory] = useState({
+    name: "",
+    image: "",
+  });
 
-  // Product
-  const [name, setName] = useState("");
-  const [price, setPrice] = useState("");
-  const [description, setDescription] = useState("");
-  const [categoryId, setCategoryId] = useState("");
+  const [product, setProduct] = useState({
+    name: "",
+    price: "",
+    description: "",
+    categoryId: "",
+  });
 
-  // Get categories
-  useEffect(() => {
-    getCategories();
-  }, []);
-
+  // Get all categories
   const getCategories = async () => {
     const res = await fetch(`${API}/category/get`);
     const data = await res.json();
@@ -30,6 +28,25 @@ function App() {
     if (data.status) {
       setCategories(data.data);
     }
+  };
+
+  useEffect(() => {
+    getCategories();
+  }, []);
+
+  // Common input handler
+  const handleCategoryChange = (e) => {
+    setCategory({
+      ...category,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleProductChange = (e) => {
+    setProduct({
+      ...product,
+      [e.target.name]: e.target.value,
+    });
   };
 
   // Add category
@@ -42,21 +59,22 @@ function App() {
         "Content-Type": "application/json",
         token: token,
       },
-      body: JSON.stringify({
-        name: categoryName,
-        image: categoryImage,
-      }),
+      body: JSON.stringify(category),
     });
 
     const data = await res.json();
 
-    console.log(data);
-
     if (data.status) {
       setCategories([...categories, data.data]);
 
-      setCategoryName("");
-      setCategoryImage("");
+      setCategory({
+        name: "",
+        image: "",
+      });
+
+      setMessage("Category added successfully");
+    } else {
+      setMessage(data.message);
     }
   };
 
@@ -64,56 +82,57 @@ function App() {
   const addProduct = async (e) => {
     e.preventDefault();
 
-    const res = await fetch(`${API}/product/new`, {
+    const res = await fetch(`${API}/category/new`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         token: token,
       },
       body: JSON.stringify({
-        name: name,
-        price: Number(price),
-        description: description,
-        categoryId: categoryId,
+        ...product,
+        price: Number(product.price),
       }),
     });
 
     const data = await res.json();
 
-    console.log(data);
-
     if (data.status) {
       setProducts([...products, data.data]);
 
-      setName("");
-      setPrice("");
-      setDescription("");
-      setCategoryId("");
+      setProduct({
+        name: "",
+        price: "",
+        description: "",
+        categoryId: "",
+      });
+
+      setMessage("Product added successfully");
+    } else {
+      setMessage(data.message);
     }
   };
 
   return (
     <div>
       {/* CATEGORY */}
-
       <h2>Add Category</h2>
 
       <form onSubmit={addCategory}>
         <input
-          type="text"
+          name="name"
           placeholder="Category name"
-          value={categoryName}
-          onChange={(e) => setCategoryName(e.target.value)}
+          value={category.name}
+          onChange={handleCategoryChange}
         />
 
         <input
-          type="text"
+          name="image"
           placeholder="Image URL"
-          value={categoryImage}
-          onChange={(e) => setCategoryImage(e.target.value)}
+          value={category.image}
+          onChange={handleCategoryChange}
         />
 
-        <button type="submit">Add Category</button>
+        <button>Add Category</button>
       </form>
 
       <h3>Categories</h3>
@@ -125,34 +144,35 @@ function App() {
       <hr />
 
       {/* PRODUCT */}
-
       <h2>Add Product</h2>
 
       <form onSubmit={addProduct}>
         <input
-          type="text"
+          name="name"
           placeholder="Product name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          value={product.name}
+          onChange={handleProductChange}
         />
 
         <input
+          name="price"
           type="number"
           placeholder="Price"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
+          value={product.price}
+          onChange={handleProductChange}
         />
 
         <input
-          type="text"
+          name="description"
           placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          value={product.description}
+          onChange={handleProductChange}
         />
 
         <select
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
+          name="categoryId"
+          value={product.categoryId}
+          onChange={handleProductChange}
         >
           <option value="">Select Category</option>
 
@@ -163,15 +183,18 @@ function App() {
           ))}
         </select>
 
-        <button type="submit">Add Product</button>
+        <button>Add Product</button>
       </form>
 
+     
+
+      {/* PRODUCTS */}
       <h3>Products</h3>
 
       {products.map((product) => (
         <div key={product._id}>
           <h4>{product.name}</h4>
-          <p>Price: ₹{product.price}</p>
+          <p>₹{product.price}</p>
           <p>{product.description}</p>
         </div>
       ))}
